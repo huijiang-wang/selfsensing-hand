@@ -13,7 +13,19 @@
 <body>
 
 <header class="hero">
-  <div class="wrap">
+  <video class="hero-video" id="hero-video" autoplay muted loop playsinline preload="auto"
+         poster="assets/img/hero_poster.jpg" aria-hidden="true"></video>
+  <script>
+  (function () {                       // smaller file on phones; still image if reduced motion is requested
+    var v = document.getElementById('hero-video');
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    v.src = (window.innerWidth <= 800 ? 'assets/videos/hero_small.mp4' : 'assets/videos/hero.mp4');
+    v.muted = true;
+    var p = v.play(); if (p && p.catch) p.catch(function () {});
+  })();
+  </script>
+  <div class="hero-shade" aria-hidden="true"></div>
+  <div class="wrap hero-content">
     <p class="eyebrow">CREATE Lab &middot; EPFL</p>
     <h1>Self-Sensing Compliant Anthropomorphic Hand for Speed-Dictated Shared Force Control in Teleoperation</h1>
     <p class="authors">
@@ -33,9 +45,10 @@
       <a class="btn" href="#bibtex">BibTeX</a>
     </nav>
   </div>
+  <a class="scroll-cue" href="#main" aria-label="Scroll down"></a>
 </header>
 
-<main>
+<main id="main">
 
   <section class="wrap">
     <figure class="feature">
@@ -196,7 +209,10 @@
 </script>
 <script>
 (function () {
-  var NS = 'huijiang-wang-selfsensing-hand', KEY = 'project-visitors', STORE = 'ssh-visitor-no';
+  // every new visit (new browser session) is counted and gets the next number;
+  // reloading the page within the same session keeps the number of that visit
+  var NS = 'huijiang-wang-selfsensing-hand', KEY = 'project-visitors', STORE = 'ssh-visit-no';
+  try { localStorage.removeItem('ssh-visitor-no'); } catch (e) {}  // old per-browser number
   function ordinal(n) {
     var s = ['th', 'st', 'nd', 'rd'], v = n % 100;
     return n.toLocaleString('en-US') + (s[(v - 20) % 10] || s[v] || s[0]);
@@ -207,14 +223,14 @@
     document.getElementById('visitor-line').hidden = false;
   }
   var mine = null;
-  try { mine = parseInt(localStorage.getItem(STORE), 10); } catch (e) {}
-  if (mine > 0) { show(mine); return; }                       // returning visitor keeps their number
+  try { mine = parseInt(sessionStorage.getItem(STORE), 10); } catch (e) {}
+  if (mine > 0) { show(mine); return; }                       // reload within the same visit
   var live = /github\.io$/.test(location.hostname);           // do not count local previews
   fetch('https://abacus.jasoncameron.dev/' + (live ? 'hit/' : 'get/') + NS + '/' + KEY)
     .then(function (r) { return r.json(); })
     .then(function (d) {
       show(d.value);
-      if (live && d.value > 0) { try { localStorage.setItem(STORE, d.value); } catch (e) {} }
+      if (live && d.value > 0) { try { sessionStorage.setItem(STORE, d.value); } catch (e) {} }
     })
     .catch(function () {});
 })();
