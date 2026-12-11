@@ -175,7 +175,7 @@
 
   <section class="wrap" id="visitors">
     <h2>Visitors</h2>
-    <p class="visitor-line" id="visitor-line" hidden>You are the <strong id="visitor-no"></strong> visitor to this project.</p>
+    <p class="visitor-line" id="visitor-line" hidden>You are visitor <strong id="visitor-no"></strong> to this project.</p>
   </section>
 
 </main>
@@ -213,13 +213,9 @@
   // reloading the page within the same session keeps the number of that visit
   var NS = 'huijiang-wang-selfsensing-hand', KEY = 'project-visitors', STORE = 'ssh-visit-no';
   try { localStorage.removeItem('ssh-visitor-no'); } catch (e) {}  // old per-browser number
-  function ordinal(n) {
-    var s = ['th', 'st', 'nd', 'rd'], v = n % 100;
-    return n.toLocaleString('en-US') + (s[(v - 20) % 10] || s[v] || s[0]);
-  }
   function show(n) {
     if (!(n > 0)) return;
-    document.getElementById('visitor-no').textContent = ordinal(n);
+    document.getElementById('visitor-no').textContent = 'No. ' + n.toLocaleString('en-US');
     document.getElementById('visitor-line').hidden = false;
   }
   var mine = null;
